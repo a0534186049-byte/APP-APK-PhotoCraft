@@ -218,7 +218,14 @@ jobs:
           fi
           mkdir -p "$GITHUB_WORKSPACE/release"
           cp -- "${APKS[0]}" "$GITHUB_WORKSPACE/release/$ASSET_NAME"
-          bash common/scripts/verify-apk.sh "$GITHUB_WORKSPACE/release/$ASSET_NAME" "com.artcraft.photocraft" "$EXPECTED_CERT"
+          if [[ "$BUILD_MODE" == "release" ]]; then
+            bash common/scripts/verify-apk.sh "$GITHUB_WORKSPACE/release/$ASSET_NAME" "com.artcraft.photocraft" "$EXPECTED_CERT"
+          else
+            # Debug APKs are signed with the ephemeral Android debug certificate.
+            # Verify package, APK integrity and signature validity without comparing
+            # that debug certificate to the permanent Release certificate pin.
+            bash common/scripts/verify-apk.sh "$GITHUB_WORKSPACE/release/$ASSET_NAME" "com.artcraft.photocraft"
+          fi
           python3 - "$GITHUB_WORKSPACE/release/$ASSET_NAME" <<'PY'
           import sys, zipfile
           apk = sys.argv[1]

@@ -27,13 +27,20 @@ jobs:
           test -s apk-artifact/release/PhotoCraft-debug.apk
           mkdir -p capture
 
-      - name: Enable KVM hardware acceleration on GitHub Linux runner
+      - name: Enable KVM or configure supported software emulation
         run: |
           set -Eeuo pipefail
+          sudo modprobe kvm 2>/dev/null || true
+          sudo modprobe kvm_intel 2>/dev/null || sudo modprobe kvm_amd 2>/dev/null || true
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          test -r /dev/kvm && test -w /dev/kvm
+          if [[ -c /dev/kvm && -r /dev/kvm && -w /dev/kvm ]]; then
+            echo "KVM is available; hardware acceleration will be used."
+          else
+            echo "KVM is unavailable on this hosted runner; allowing the emulator's slow TCG software mode."
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+          fi
 
       - name: Boot Android 11 x86_64 emulator with ARM64 translation, install and launch PhotoCraft
         uses: ReactiveCircus/android-emulator-runner@v2
@@ -42,6 +49,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-boot-timeout: 1200
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
           script: |
             set -Eeuo pipefail

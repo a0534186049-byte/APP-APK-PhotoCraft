@@ -1,0 +1,55 @@
+name: Run PhotoCraft and capture real app screens
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/capture-photocraft-guide.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  run-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Download the latest verified PhotoCraft debug APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p apk-artifact
+          gh run download 46553584729 --repo "$GITHUB_REPOSITORY" \
+            --name photocraft-debug-apk-backup --dir apk-artifact
+          test -s apk-artifact/release/PhotoCraft-debug.apk
+          mkdir -p capture
+
+      - name: Boot Android ARM64 emulator, install and launch PhotoCraft
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: arm64-v8a
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: |
+            set -Eeuo pipefail
+            adb install apk-artifact/release/PhotoCraft-debug.apk
+            adb shell monkey -p com.artcraft.photocraft 1
+            sleep 35
+            adb shell dumpsys activity activities > capture/activities.txt
+            adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/window.xml capture/window.xml >/dev/null 2>&1 || true
+            adb exec-out screencap -p > capture/photocraft-home.png
+            adb logcat -d -t 5000 > capture/logcat.txt
+            test -s capture/photocraft-home.png
+            file capture/photocraft-home.png
+
+      - name: Upload genuine emulator screenshots and diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: photocraft-real-emulator-captures
+          path: capture/
+          if-no-files-found: error
+          retention-days: 7

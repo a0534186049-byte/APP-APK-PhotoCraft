@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build PhotoCraft ( ${{ inputs.build_mode || 'debug' }} )
+    name: Build PhotoCraft ( ${{ inputs.build_mode || 'release' }} )
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
@@ -183,7 +183,7 @@ jobs:
 
       - name: Build Android APK
         env:
-          BUILD_MODE: ${{ inputs.build_mode || 'debug' }}
+          BUILD_MODE: ${{ inputs.build_mode || 'release' }}
         run: |
           set -Eeuo pipefail
           [[ "$BUILD_MODE" == "debug" || "$BUILD_MODE" == "release" ]] || exit 2
@@ -201,7 +201,7 @@ jobs:
       - name: Verify package, signature, integrity and Hebrew catalog
         id: verify
         env:
-          BUILD_MODE: ${{ inputs.build_mode || 'debug' }}
+          BUILD_MODE: ${{ inputs.build_mode || 'release' }}
           EXPECTED_CERT: ${{ secrets.ARTCRAFT_EXPECTED_CERT_SHA256 }}
         run: |
           set -Eeuo pipefail
@@ -247,7 +247,7 @@ jobs:
       - name: Upload APK backup Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: photocraft-${{ inputs.build_mode || 'debug' }}-apk-backup
+          name: photocraft-${{ inputs.build_mode || 'release' }}-apk-backup
           path: |
             ${{ steps.verify.outputs.apk_path }}
             logs/photocraft-hebrew-i18n-report.txt

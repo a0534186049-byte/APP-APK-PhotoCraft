@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   run-app:
-    runs-on: ubuntu-latest
+    runs-on: macos-15
     timeout-minutes: 90
     steps:
       - name: Download the latest verified PhotoCraft debug APK
@@ -27,7 +27,7 @@ jobs:
           test -s apk-artifact/release/PhotoCraft-debug.apk
           mkdir -p capture
 
-      - name: Boot Android ARM64 emulator, install and launch PhotoCraft
+      - name: Boot Android ARM64 emulator on Apple Silicon, install and launch PhotoCraft
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: 35

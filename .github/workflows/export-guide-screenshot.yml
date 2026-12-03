@@ -1,0 +1,23 @@
+name: Export PhotoCraft documentation screenshot
+on:
+  push:
+    branches: [manual-guide-screenshot-export]
+    paths:
+      - "guide-assets/photocraft-demo.jpg.b64"
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode official PhotoCraft screenshot
+        run: |
+          mkdir -p export
+          base64 --decode guide-assets/photocraft-demo.jpg.b64 > export/photocraft-demo.jpg
+          file export/photocraft-demo.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photocraft-ui-screenshot
+          path: export/photocraft-demo.jpg
+          retention-days: 1

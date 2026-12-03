@@ -1,6 +1,7 @@
 name: Run PhotoCraft and capture real app screens
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:

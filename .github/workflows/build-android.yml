@@ -2,7 +2,7 @@ name: Build PhotoCraft Android
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/apk-size-optimization]
     paths: ["scripts/**", ".github/workflows/build-android.yml"]
   workflow_dispatch:
     inputs:
@@ -30,6 +30,8 @@ jobs:
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
       CARGO_PROFILE_RELEASE_LTO: "thin"
       CARGO_PROFILE_RELEASE_DEBUG: "false"
+      # Size experiment: remove Rust symbol tables without changing app behavior.
+      CARGO_PROFILE_RELEASE_STRIP: "symbols"
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_DEV_STRIP: "symbols"
 
@@ -162,7 +164,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Restore PhotoCraft permanent signing key
-        if: inputs.build_mode != 'debug'
+        if: inputs.build_mode != 'debug' && github.ref == 'refs/heads/main'
         env:
           KEYSTORE_B64: ${{ secrets.ARTCRAFT_SIGNING_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD_INPUT: ${{ secrets.ARTCRAFT_SIGNING_PASSWORD }}

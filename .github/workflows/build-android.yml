@@ -256,7 +256,7 @@ jobs:
           retention-days: 14
 
       - name: Create or update fixed PhotoCraft Release
-        if: inputs.build_mode == 'release'
+        if: inputs.build_mode != 'debug'
         env:
           GH_TOKEN: ${{ github.token }}
           ASSET_NAME: ${{ steps.verify.outputs.asset_name }}
@@ -274,7 +274,7 @@ jobs:
           fi
 
       - name: Verify APK in Release Assets
-        if: inputs.build_mode == 'release'
+        if: inputs.build_mode != 'debug'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

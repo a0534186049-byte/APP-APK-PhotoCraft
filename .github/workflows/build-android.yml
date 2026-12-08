@@ -162,7 +162,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Restore PhotoCraft permanent signing key
-        if: inputs.build_mode == 'release'
+        if: inputs.build_mode != 'debug'
         env:
           KEYSTORE_B64: ${{ secrets.ARTCRAFT_SIGNING_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD_INPUT: ${{ secrets.ARTCRAFT_SIGNING_PASSWORD }}
